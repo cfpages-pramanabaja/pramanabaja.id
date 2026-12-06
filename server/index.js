@@ -10,6 +10,7 @@ const {
   deleteArticle,
   rebuildListing,
 } = require('./lib/articles');
+const { findDuplicateTitles, getScannedIndex } = require('./lib/title-index');
 const { saveUploadedImage } = require('./lib/upload');
 const { importLegacyArticles } = require('./lib/import-legacy');
 const { importProductArticles } = require('./lib/import-product');
@@ -70,6 +71,17 @@ app.get('/api/articles', async (_req, res) => {
   try {
     const articles = await listArticles();
     res.json({ articles });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/articles/check-title', async (req, res) => {
+  try {
+    const duplicates = await findDuplicateTitles(req.query.title, {
+      excludeSlug: String(req.query.exclude || '').trim(),
+    });
+    res.json({ duplicates, hasDuplicate: duplicates.length > 0 });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -239,6 +251,10 @@ async function start() {
   } catch (error) {
     console.warn('Listing admin belum tersedia:', error.message);
   }
+
+  getScannedIndex().catch((error) => {
+    console.warn('Index judul artikel belum siap:', error.message);
+  });
 
   app.listen(port, () => {
     console.log(`Pramana Baja server running at http://localhost:${port}`);

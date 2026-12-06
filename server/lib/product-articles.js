@@ -13,6 +13,7 @@ const {
 } = require('./html-article');
 const { notifyPublishScheduleChanged } = require('./schedule');
 const { syncProductListings } = require('./product-listing-sync');
+const { forgetScannedSlug } = require('./title-index');
 
 function buildCategoryCounts(articles) {
   const counts = {};
@@ -144,6 +145,7 @@ async function updateProductArticle(slug, input) {
     categoryLabel: categoryMeta?.label || existing.categoryLabel,
   });
   await fs.writeFile(articleHtmlPath(slug), patched, 'utf8');
+  forgetScannedSlug(slug);
 
   const patchFields = {
     title,
@@ -216,6 +218,7 @@ async function createProductArticle(input) {
     updatedAt: now,
   });
   await fs.writeFile(articleHtmlPath(slug), html, 'utf8');
+  forgetScannedSlug(slug);
 
   const record = {
     slug,
@@ -258,6 +261,7 @@ async function deleteProductArticle(slug) {
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
+  forgetScannedSlug(slug);
 
   index.articles = index.articles.filter((item) => item.slug !== slug);
   await writeProductIndex(index);

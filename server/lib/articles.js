@@ -5,6 +5,7 @@ const { generateArticleHtml, generateListingHtml } = require('./generator');
 const { syncArtikelPage } = require('./artikel-sync');
 const { articleHtmlPath, MANAGED_LISTING_DIR, MANAGED_LISTING_FILE } = require('./paths');
 const { slugify, stripHtml, truncate, toIsoDate } = require('./utils');
+const { forgetScannedSlug } = require('./title-index');
 const { notifyPublishScheduleChanged } = require('./schedule');
 
 function createId() {
@@ -92,6 +93,7 @@ async function createArticle(input) {
   articles.push(article);
   await writeArticles(articles);
   await writeArticleFile(article);
+  forgetScannedSlug(article.slug);
   await rebuildListing();
   await notifyPublishScheduleChanged();
   return article;
@@ -120,6 +122,8 @@ async function updateArticle(slug, input) {
   articles[index] = article;
   await writeArticles(articles);
   await writeArticleFile(article);
+  forgetScannedSlug(slug);
+  forgetScannedSlug(article.slug);
   await rebuildListing();
   await notifyPublishScheduleChanged();
   return article;
@@ -138,6 +142,7 @@ async function deleteArticle(slug) {
   articles.splice(index, 1);
   await writeArticles(articles);
   await removeArticleFile(removed.slug);
+  forgetScannedSlug(removed.slug);
 
   await rebuildListing();
   await notifyPublishScheduleChanged();
