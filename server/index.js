@@ -16,6 +16,7 @@ const { importLegacyArticles } = require('./lib/import-legacy');
 const { importProductArticles } = require('./lib/import-product');
 const {
   listProductArticles,
+  listScheduledProductArticles,
   getProductArticle,
   createProductArticle,
   updateProductArticle,
@@ -166,6 +167,15 @@ app.get('/api/product-articles', async (req, res) => {
       limit: req.query.limit,
     });
     res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/product-articles/scheduled', async (_req, res) => {
+  try {
+    const articles = await listScheduledProductArticles();
+    res.json({ articles });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
